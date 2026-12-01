@@ -1,0 +1,153 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--background-bg-default);
+  color: var(--text-text-stronger-neutral);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.installation-receipt {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--zoom-space-4);
+}
+.installation-receipt section { max-width: 32rem; line-height: 1.5; }
+.installation-receipt h1 { font-size: 1.5rem; }
+.installation-receipt p { color: var(--text-text-neutral); }
+.installation-receipt a { color: var(--fill-fill-primary); }
+
+.zoom-surface-shell {
+  position: relative;
+  width: 100vw;
+  min-width: 240px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container: zoom-app-viewport / size;
+  overflow: hidden;
+  background: var(--background-bg-default);
+}
+
+.zoom-surface-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.zoom-surface-shell[data-debug="true"] { padding-top: max(48px, env(safe-area-inset-top)); }
+.zoom-surface-fill { height: 100%; min-height: 0; }
+
+.debug-anchor {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 10;
+}
+
+.debug-trigger {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-fill-subtle-neutral);
+  color: var(--fill-fill-primary);
+  cursor: pointer;
+}
+
+.debug-trigger:hover {
+  background: var(--state-state-subtle-neutral-hover);
+}
+
+.debug-trigger:focus-visible {
+  outline: 2px solid var(--border-border-primary);
+  outline-offset: 2px;
+}
+
+.debug-popover {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  display: grid;
+  width: min(280px, calc(100vw - 16px));
+  max-height: calc(100vh - 56px);
+  max-height: calc(100dvh - 56px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border-border-subtle-neutral);
+  border-radius: 12px;
+  background: var(--background-bg-default);
+  box-shadow: var(--drop-shadow-md);
+  gap: 8px;
+}
+
+.debug-row {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.debug-row span {
+  color: var(--text-text-neutral);
+}
+
+.debug-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-text-stronger-neutral);
+  font-weight: 510;
+}
+
+.debug-button {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-border-subtle-neutral);
+  border-radius: 12px;
+  background: var(--fill-fill-subtle-neutral);
+  color: var(--fill-fill-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 590;
+  line-height: 16px;
+  text-align: center;
+}
+
+.debug-button:hover {
+  background: var(--state-state-subtle-neutral-hover);
+}
+
+.debug-button:focus-visible {
+  outline: 2px solid var(--border-border-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 360px) {
+  .zoom-surface-content {
+    padding-inline: 12px;
+  }
+
+  .debug-popover {
+    width: calc(100vw - 16px);
+  }
+}

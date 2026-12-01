@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "intent": {
+    "audience": "Zoom Contact Center agents",
+    "workflow": "Agent-side embedded surface app",
+    "successCriteria": [
+      "Opens during an active Contact Center engagement",
+      "Reads engagement context after SDK configuration",
+      "Keeps Zoom API credentials server-side"
+    ]
+  },
+  "surface": {
+    "primary": "ZOOM_CONTACT_CENTER",
+    "products": ["ZOOM_CONTACT_CENTER"],
+    "runningContext": "inContactCenter",
+    "clients": ["desktop", "pwa"]
+  },
+  "marketplace": {
+    "appType": "general",
+    "usage": "USER_OPERATION",
+    "appManagement": "development"
+  },
+  "sdk": {
+    "configVersion": "0.16",
+    "requiredApis": [
+      "authorize",
+      "onAuthorized",
+      "getSupportedJsApis",
+      "getUserContext",
+      "getRunningContext",
+      "getAppContext",
+      "appPopout",
+      "onAppPopout",
+      "onMyUserContextChange",
+      "getAppVariableList",
+      "getEngagementContext",
+      "getEngagementStatus",
+      "getEngagementVariableValue",
+      "onEngagementContextChange",
+      "onEngagementStatusChange",
+      "onEngagementVariableValueChange"
+    ],
+    "optionalApis": ["promptAuthorize", "onExpandApp", "expandApp", "onRunningContextChange"]
+  },
+  "oauth": {
+    "flow": "in-client-pkce",
+    "scopes": ["user:read:email"],
+    "credentialStorage": "server-side"
+  },
+  "deployment": {
+    "provider": "cloudflare-workers",
+    "requiredUrls": ["home", "oauthRedirect", "domainAllowList"]
+  },
+  "debug": {
+    "enabledBy": "NEXT_PUBLIC_DEBUG_ZOOM_APP",
+    "expectations": {
+      "runningContext": "inContactCenter",
+      "surface": "Contact Center",
+      "sdkConfig": "ready",
+      "oauthProbe": "read-only"
+    }
+  }
+}

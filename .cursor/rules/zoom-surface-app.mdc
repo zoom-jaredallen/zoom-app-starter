@@ -1,0 +1,50 @@
+---
+alwaysApply: true
+---
+
+# Zoom Surface App Rules
+
+- This is a Zoom Desktop/PWA embedded surface app. Build compact workflows for its available frame.
+- Let Zoom own the app title and icon. Follow [Host header ownership](../../docs/product-ui.md#host-header-ownership) for the task toolbar and full host-and-app screenshot review.
+- Before UI/CSS edits, read [Product UI](../../docs/product-ui.md). Reuse `@/src/ui/Button`, `@/src/ui/TextField`, `@/src/ui/Feedback`, and `src/ui/tokens.css`. Use scoped layout CSS, get approval for palette changes or a new UI framework, and run `npm run lint:styles`.
+- The default template is intentionally blank; do not add demo cards, sample workflows, or explanatory copy unless the user asks for product UI.
+- Phase 1 targets Zoom Contact Center first; Meeting, Phone, or combined Surface manifests are supported.
+- Never expose ZOOM_CLIENT_SECRET or OAuth tokens to client components.
+- Keep Zoom Apps SDK calls client-side and Zoom REST API calls server-side.
+- Treat Contact Center, Phone, and Meeting SDK context as optional unless the app is running in that surface.
+- Sequence Contact Center status and variable calls from the current engagementId, and tolerate delayed or unavailable optional SDK APIs.
+- Validate expanded and collapsed UI states.
+- Use `useZoomApp().viewport` and the named CSS size container for product layout. SDK expansion signals are independent; missing or stale `onExpandApp` must not lock layout. Read [Container and appearance contracts](../../docs/product-ui.md#container-and-appearance-contracts).
+- Reuse `useZoomApp().theme` and optional `AppearanceSelect({theme})` for guarded System/Light/Dark preferences. System follows browser preference; Zoom's independent host appearance remains unknown. Keep simulator overrides isolated and the default canvas blank.
+- For apps with no Zoom REST requirement use contract `oauth.flow: "none"` and `oauth.scopes: []`; Marketplace/MCP authorization is separate.
+- Gate SDK reads with `getSupportedJsApis().supportedApis`, config unsupported APIs and current running context. Failed expansion must not flip view state; viewport fallback is a labelled heuristic.
+- Preserve viewport shell sizing, the independent content scroll area, named size container and debug gutter. Fit critical output and primary actions together at 320/390px collapsed widths and short heights; use `expectPrimaryWorkspace` without auto-scroll and capture clean product screenshots.
+- Favor compact, accessible controls that fit the Zoom client surface.
+- Keep the debug icon gated by NEXT_PUBLIC_DEBUG_ZOOM_APP=true and use it only for SDK/runtime diagnostics.
+- Keep debug OAuth probes read-only against `/api/zoom/me`; do not launch authorization from diagnostics.
+- Keep `zoom-app.contract.json` aligned with app intent, `surface.clients`, products, SDK APIs, OAuth scopes, deployment URLs, and diagnostics. For PWA support, Local Test receipts and closed-queue preflight, follow the README real-client release gate.
+- Prefer reusable ZCC modules over ad hoc SDK parsing.
+- Keep the surface theme-aware with CSS tokens and browser prefers-color-scheme; do not assume the Zoom Apps SDK exposes Zoom Workplace appearance.
+- Surface zoomSdk.config timeout/error diagnostics instead of leaving the app in booting.
+- Do not request or call promptAuthorize by default for Contact Center apps; gate optional OAuth helpers from getSupportedJsApis.
+- Reconfigure the SDK after user context or running context changes.
+- Use SameSite=None; Secure; HttpOnly cookies for embedded Zoom OAuth session cookies.
+- Preserve Zoom-required OWASP headers in `next.config.ts`.
+- Keep TS/TSX files at or below 200 lines.
+- Propagate traceId values through API responses and logs.
+- Run `npm run check` before handoff.
+- Run `npm run test:release` before delivery; see [Clean release UI](../../README.md#clean-release-ui) for production/deployed-origin checks without diagnostic chrome or gutter.
+- Run dependency-free `npm run setup:check` before installing; respect disk warnings and reuse installed Chromium.
+
+## Browser Preview
+
+- For UI, SDK state flows, or browser tests, read [Browser Preview](../../README.md#browser-preview) for scenarios, artifacts, and the native checklist.
+- From the app directory, run `npm run preview:zoom -- --scenario zcc-inbound-voice-active --view expanded --theme system --open`; use the printed readiness URL for dev-only `/__zoom-preview`, marked `Simulated Zoom environment`, which embeds the actual app with a fake SDK.
+- Interact/test, then run `npm run test:preview` before deployment. Cover expanded/collapsed views and light/dark themes; use the Playwright preview driver with readiness and request-ID acknowledgements instead of fixed sleeps. Report sanitized snapshots and SDK traces on failure.
+- Open **Zoom simulator** from the bottom-right launcher for scenario, view/theme, running-context Apply and guarded ZCC events. App-header controls are **Expand app** / **Collapse app**, **Reload app**, **Close app** / **Reopen app**; view/theme and close/reopen retain the mounted blank app.
+- Use **Simulator diagnostics** for shell snapshots, dimensions, last command outcome and bounded SDK logs; the **in-app debug icon** opens the actual app's Debug diagnostics. The README defines driver overlay entrypoints and test-only real-hook fixtures.
+- Inspect **Current running context** separately from **Draft running context** and submitted-action feedback. The simulator's compact SDK event log holds up to 200 sanitized entries beside actions. Follow the README's UI-only `resetIdentity` for acknowledged UI/raw reset and trace-only draft retention; assert actual app consumption independently from acknowledgement.
+- Preserve strict protocol version 1: optional `expectedEngagementId` belongs only on the command envelope and rejects stale ZCC status/variable events before mutation. Preserve the nine scenario IDs; Phone and Meeting simulation remain outside coverage.
+- Require server flag `ZOOM_PREVIEW_MODE` to authorize preview; public flags and query parameters alone must not enable it. Deploy with the flag unset and mock mode disabled, and confirm `/__zoom-preview` returns 404.
+- Use synthetic fixtures only. Preview OAuth models presentation states; never send fake codes to real `/api/zoom/oauth/*` routes, probe real `/api/zoom/me` sessions, call Zoom token endpoints, or use real credentials/customer data. Isolate feature REST requests with synthetic fixtures.
+- Complete the **real-client release gate** in Zoom Workplace from the README before claiming integration completion. Simulator evidence does not certify Marketplace configuration, native permissions, WebView behavior, or real OAuth; record unperformed native checks as pending.

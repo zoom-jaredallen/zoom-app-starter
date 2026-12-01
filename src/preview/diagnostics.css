@@ -1,0 +1,41 @@
+.preview-diagnostics-launcher.preview-icon-control { position: relative; z-index: 10; }
+.preview-shell .preview-diagnostics-launcher button { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.preview-overlay[data-overlay-kind="diagnostics"] {
+  inset: 112px 24px 76px auto;
+  width: min(560px, calc(100vw - 48px));
+  height: calc(100dvh - 188px);
+  max-height: calc(100dvh - 188px);
+  overflow: hidden;
+}
+.preview-overlay[data-overlay-kind="diagnostics"][open] { display: flex; flex-direction: column; }
+.preview-overlay[data-overlay-kind="diagnostics"] .preview-overlay-heading { flex-shrink: 0; }
+.preview-overlay[data-overlay-kind="diagnostics"] .preview-overlay-content { min-height: 0; overflow: auto; }
+.preview-diagnostics-link { padding: 0 16px 16px; }
+.preview-diagnostics-context { display: grid; gap: 8px; padding: 0 16px 12px; overflow-wrap: anywhere; }
+.preview-diagnostics-context output { color: var(--text-text-neutral); }
+.preview-diagnostics-context [data-phase="failed"] { color: var(--text-text-error); }
+.preview-diagnostics { display: grid; min-width: 0; padding: 0 16px 16px; }
+.preview-section-heading { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.preview-section-heading h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.preview-section-heading button { margin-left: auto; }
+.preview-count { color: var(--text-text-neutral); font-size: 12px; }
+.preview-trace-scroll { max-height: 320px; overflow: auto; }
+.preview-compact-log .preview-trace-scroll { max-height: 160px; }
+.preview-diagnostics table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 16px; }
+.preview-diagnostics th { text-align: left; color: var(--text-text-neutral); font-weight: 500; }
+.preview-diagnostics th:first-child { width: 36px; }
+.preview-diagnostics th:nth-child(2) { width: 88px; }
+.preview-diagnostics th:last-child { width: 48px; }
+.preview-diagnostics :is(th, td) { padding: 8px 4px; vertical-align: top; border-bottom: 1px solid var(--border-border-subtle-neutral); overflow-wrap: anywhere; }
+.preview-diagnostics summary { cursor: pointer; overflow-wrap: anywhere; }
+.preview-diagnostics pre { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 16px; }
+.preview-diagnostics [data-error="true"] { color: var(--text-text-error); }
+.preview-snapshot { max-height: 264px; overflow: auto; }
+@media (max-width: 640px) {
+  .preview-overlay[data-overlay-kind="diagnostics"] {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 16px);
+  }
+}

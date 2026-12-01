@@ -1,0 +1,28 @@
+.zcc-event-controls { display: grid; gap: 12px; min-width: 0; padding: 16px; border-top: 1px solid var(--border-border-subtle-neutral); }
+.zcc-event-controls h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.zcc-status-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.zcc-status-actions button { min-width: 0; }
+.zcc-auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.zcc-status-actions button[aria-pressed="true"] { color: var(--fill-fill-primary); background: var(--fill-fill-subtle-neutral); font-weight: 600; }
+.zcc-variable-editor { display: grid; gap: 8px; min-width: 0; }
+.zcc-variable-editor > button { justify-self: start; }
+.zcc-variable-value { display: grid; gap: 4px; min-width: 0; }
+.zcc-variable-value textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 80px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--border-border-subtle-neutral);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--background-bg-default);
+  font: inherit;
+}
+.zcc-variable-value textarea:disabled { opacity: 0.5; }
+.zcc-variable-value textarea[aria-invalid="true"] { border-color: var(--text-text-error); }
+.zcc-control-help, .zcc-control-error { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 16px; }
+.zcc-control-help { color: var(--text-text-neutral); }
+.zcc-control-error { color: var(--text-text-error); }
+.zcc-event-controls :is(textarea, [tabindex="0"]):focus-visible { outline: 2px solid var(--border-border-primary); outline-offset: 2px; }

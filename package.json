@@ -1,0 +1,75 @@
+{
+  "name": "zoom-app-starter",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Next.js App Router template for Zoom Desktop embedded surface apps.",
+  "scripts": {
+    "setup:check": "node scripts/setup-preflight.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "npm run audit:secrets && npm run validate:contract && npm run lint:loc && npm run lint:styles && npm run lint && npm run typecheck && npm run test && npm run build",
+    "lint": "eslint .",
+    "lint:loc": "tsx scripts/check-file-limits.ts",
+    "lint:styles": "tsx scripts/check-product-styles.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:contract && npm run test:app-contract && npm run test:app-kit && npm run test:preview-contract && npm run test:preview-integration && npm run test:preview-unit",
+    "test:contract": "tsx scripts/test-template-contract.ts",
+    "test:app-contract": "tsx scripts/test-app-contract.ts",
+    "test:app-kit": "tsx scripts/test-zcc-app-kit.ts",
+    "validate:contract": "tsx scripts/validate-zoom-app-contract.ts",
+    "test:render": "playwright test --project=chromium",
+    "test:release": "playwright test --project=release --workers=1",
+    "test:pwa": "playwright test --project=preview pwa- --workers=1",
+    "preview:zoom": "tsx scripts/launch-zoom-preview.ts",
+    "test:preview-contract": "tsx scripts/test-preview-contract.ts",
+    "test:preview-unit": "tsx --test tests/*.test.ts",
+    "test:preview-integration": "tsx scripts/test-preview-config.ts && tsx scripts/test-preview-protocol.ts && tsx scripts/test-preview-loader.ts && tsx scripts/test-preview-listeners.ts && tsx scripts/test-preview-isolation.ts && tsx scripts/test-preview-launcher.ts",
+    "test:preview": "playwright test --project=preview && playwright test --project=preview-disabled",
+    "test:preview:smoke": "playwright test --project=preview --grep @smoke --workers=1 && playwright test --project=preview-disabled --grep @smoke --workers=1",
+    "audit:secrets": "tsx scripts/check-secrets.ts",
+    "debug:health": "tsx scripts/debug-health.ts",
+    "verify:agent": "tsx scripts/verify-agent.ts",
+    "manifest": "tsx scripts/generate-zoom-manifest.ts",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "manifest:dev": "tsx scripts/generate-zoom-manifest.ts --file",
+    "dev:tunnel": "tsx scripts/dev-tunnel.ts",
+    "dev:zoom": "npm run build && next start --hostname 127.0.0.1"
+  },
+  "dependencies": {
+    "@zoom/appssdk": "^0.16.41",
+    "lucide-react": "^1.49.0",
+    "next": "^16.4.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.8",
+    "@types/react-dom": "^19.2.3",
+    "color-name": "1.1.4",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.2",
+    "eslint-config-next": "^16.4.6",
+    "postcss": "8.5.23",
+    "postcss-value-parser": "4.2.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "@node-minify/terser": {
+      "terser": "5.51.4"
+    },
+    "miniflare": {
+      "ws": "8.23.1"
+    }
+  }
+}

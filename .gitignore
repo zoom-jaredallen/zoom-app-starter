@@ -1,0 +1,24 @@
+node_modules/
+.next/
+.next-*/
+.zoom-preview-tsconfig-*.json
+next-env.d.ts
+.open-next/
+.wrangler/
+playwright-report/
+test-results/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+.dev.vars*
+!.dev.vars.example
+
+# Account-specific deployment configuration
+*.local.json
+*.local.jsonc
+*.local.md
+
+/zoom-manifest.dev.json

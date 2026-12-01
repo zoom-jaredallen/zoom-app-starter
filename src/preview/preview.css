@@ -1,0 +1,125 @@
+.preview-shell {
+  --text-text-warning: #b36200;
+  --text-text-error: #da1639;
+  min-height: 100dvh;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--text-text-stronger-neutral);
+  background: var(--background-bg-default);
+}
+.preview-shell[data-testid] { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.preview-tool-dock { display: flex; flex-direction: row-reverse; gap: 12px; padding: 28px 24px 24px; }
+
+:root[data-theme="dark"] .preview-shell {
+  --text-text-warning: #c28030;
+  --text-text-error: #ff6682;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] .preview-shell { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .preview-shell {
+    --text-text-warning: #c28030;
+    --text-text-error: #ff6682;
+  }
+}
+
+.preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-border-subtle-neutral);
+}
+
+.preview-header h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.preview-simulation { display: inline-flex; align-items: center; gap: 8px; color: var(--text-text-warning); }
+.preview-shell svg { flex: 0 0 16px; width: 16px; height: 16px; stroke-width: 1.5; }
+
+.preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-border-subtle-neutral);
+}
+
+.preview-scenario { display: grid; gap: 4px; flex: 1 1 260px; min-width: 0; max-width: 360px; }
+.preview-scenario select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border-border-subtle-neutral);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--background-bg-default);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.preview-shell button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-border-subtle-neutral);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--background-bg-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.preview-shell button:hover:not(:disabled) { background: var(--state-state-subtle-neutral-hover); }
+.preview-shell :is(button, select, summary):focus-visible {
+  outline: 2px solid var(--border-border-primary);
+  outline-offset: 2px;
+}
+.preview-shell button:disabled, .preview-shell select:disabled { opacity: 0.5; cursor: default; }
+.preview-segments { display: flex; width: max-content; max-width: 100%; }
+.preview-segments button { border-radius: 0; padding-inline: 8px; }
+.preview-segments button:first-child { border-radius: 8px 0 0 8px; }
+.preview-segments button:last-child { border-radius: 0 8px 8px 0; }
+.preview-segments button + button { border-left: 0; }
+.preview-segments button[aria-pressed="true"] {
+  color: var(--fill-fill-primary);
+  background: var(--fill-fill-subtle-neutral);
+  font-weight: 600;
+}
+.preview-actions { display: flex; gap: 8px; }
+.preview-actions button, .preview-section-heading button { width: 36px; padding: 0; }
+.preview-status { padding: 8px 24px; color: var(--text-text-neutral); overflow-wrap: anywhere; }
+.preview-sdk-status { display: inline-block; margin-left: 16px; }
+
+.preview-workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.preview-stage {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  min-width: 0;
+  padding: 0;
+  background: var(--fill-fill-subtle-neutral);
+}
+.preview-stage iframe {
+  display: block;
+  box-sizing: content-box;
+  width: min(var(--preview-width), 100%);
+  height: 640px;
+  border: 0;
+  background: var(--background-bg-default);
+}
+@media (max-width: 480px) {
+  .preview-header, .preview-controls { padding: 16px 12px; }
+  .preview-controls { gap: 12px; }
+  .preview-scenario { max-width: none; }
+  .preview-status { padding-inline: 12px; }
+  .preview-tool-dock { padding-inline: 16px; padding-bottom: 16px; }
+  .preview-stage iframe { height: 560px; }
+}

@@ -1,0 +1,74 @@
+/* Starter-owned semantic palette. This is not the internal Zoom token package. */
+:root {
+  color-scheme: light;
+  --background-bg-default: #ffffff;
+  --fill-fill-primary: #0d6bde;
+  --fill-fill-primary-hover: #0959be;
+  --fill-fill-subtle-neutral: #f1f4f6;
+  --text-text-on-primary: #ffffff;
+  --text-text-stronger-neutral: #222325;
+  --text-text-neutral: #5d6570;
+  --border-border-subtle-neutral: #dde2e7;
+  --border-border-control: #818b99;
+  --border-border-primary: #0d6bde;
+  --state-state-subtle-neutral-hover: rgb(110 118 128 / 12%);
+  --fill-fill-subtle-success: #e6f5ec;
+  --text-text-success: #11623a;
+  --fill-fill-subtle-warning: #fff3db;
+  --text-text-warning: #79450a;
+  --fill-fill-subtle-danger: #fce8ea;
+  --text-text-danger: #a52035;
+  --drop-shadow-md: 0 6px 12px rgb(0 0 0 / 8%), 0 12px 24px rgb(0 0 0 / 8%);
+  --zoom-space-1: 4px;
+  --zoom-space-2: 8px;
+  --zoom-space-3: 12px;
+  --zoom-space-4: 16px;
+  --zoom-radius-control: 6px;
+  --zoom-control-height: 32px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background-bg-default: #111214;
+  --fill-fill-primary: #4f9cff;
+  --fill-fill-primary-hover: #76b1ff;
+  --fill-fill-subtle-neutral: #24262b;
+  --text-text-on-primary: #111214;
+  --text-text-stronger-neutral: #f5f7fa;
+  --text-text-neutral: #a6adb8;
+  --border-border-subtle-neutral: #393d45;
+  --border-border-control: #767e8a;
+  --border-border-primary: var(--fill-fill-primary);
+  --state-state-subtle-neutral-hover: rgb(214 219 227 / 14%);
+  --fill-fill-subtle-success: #18352a;
+  --text-text-success: #8be0ae;
+  --fill-fill-subtle-warning: #3d2e18;
+  --text-text-warning: #ffcb80;
+  --fill-fill-subtle-danger: #42242b;
+  --text-text-danger: #ffabb7;
+  --drop-shadow-md: 0 8px 16px rgb(0 0 0 / 28%), 0 16px 32px rgb(0 0 0 / 24%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background-bg-default: #111214;
+    --fill-fill-primary: #4f9cff;
+    --fill-fill-primary-hover: #76b1ff;
+    --fill-fill-subtle-neutral: #24262b;
+    --text-text-on-primary: #111214;
+    --text-text-stronger-neutral: #f5f7fa;
+    --text-text-neutral: #a6adb8;
+    --border-border-subtle-neutral: #393d45;
+    --border-border-control: #767e8a;
+    --border-border-primary: var(--fill-fill-primary);
+    --state-state-subtle-neutral-hover: rgb(214 219 227 / 14%);
+    --fill-fill-subtle-success: #18352a;
+    --text-text-success: #8be0ae;
+    --fill-fill-subtle-warning: #3d2e18;
+    --text-text-warning: #ffcb80;
+    --fill-fill-subtle-danger: #42242b;
+    --text-text-danger: #ffabb7;
+    --drop-shadow-md: 0 8px 16px rgb(0 0 0 / 28%), 0 16px 32px rgb(0 0 0 / 24%);
+  }
+}
