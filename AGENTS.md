@@ -6,7 +6,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 
 1. From the project root run `npm run setup:check` and install with `npm ci`. Build the requested workflow in `src/components/SurfaceApp.tsx`; update `zoom-app.contract.json` when its products, capabilities or OAuth needs change.
 2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Adapt the blank-canvas assertions to the intended product behavior and run `npm run test:preview:smoke`.
-3. When asked to test inside Zoom, follow [Test inside Zoom Development](README.md#test-inside-zoom-development). For an existing HTTPS URL use `npm run manifest:dev -- --url <origin>`. Report simulator results and real-client observations separately.
+3. When the user asks for a testing tunnel or a Zoom Dev manifest, execute [Prepare the tunnel and manifest](README.md#prepare-the-tunnel-and-manifest) on their behalf. Return the verified manifest file and its Development URLs. Keep any requested tunnel running for their test.
 
 ## Product UI
 

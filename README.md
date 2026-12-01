@@ -27,12 +27,35 @@ Build the feature in `src/components/SurfaceApp.tsx`. Configure its products, SD
 
 ## Test inside Zoom Development
 
-1. Copy `.env.example` to `.env.local` on first setup. Fill in the app name and developer identity. Keep preview, mock and debug modes disabled.
-2. Run `npm run dev:zoom` to build and serve the app on loopback. In a second terminal run `npm run dev:tunnel`. This requires the [cloudflared CLI](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). To use a different local port, set `PORT` on the app process and pass `-- --port <port>` to the tunnel command.
-3. The tunnel helper checks the local app, opens a temporary public HTTPS URL, and writes `zoom-manifest.dev.json` in the project root. Keep it running through installation and testing. Anyone with the URL can reach the app during that session.
-4. In Zoom Marketplace, open **Developer → Develop → Build from an app manifest**, upload the file and choose **Create**. For an existing development app, review its current manifest before using **Upload new manifest**. Confirm the Development home URL, callback, allowed domain, selected products and permissions. [Zoom manifest import](https://developers.zoom.us/docs/build-flow/manifests/)
-5. For in-client OAuth, copy the Development client ID and secret to `ZOOM_CLIENT_ID` and `ZOOM_CLIENT_SECRET` in `.env.local`. Set `ZOOM_REDIRECT_URI` to the callback printed by the helper. Leave the public redirect override empty. Restart **only** `npm run dev:zoom` so the tunnel URL stays valid.
-6. Install through **Local Test** and open the app on its configured Zoom surface. For Contact Center, enable the visual app for the intended test queue and check it during an eligible engagement. Stop the tunnel with Ctrl+C. A new quick tunnel gets a new hostname; regenerate the manifest, update the Development app and refresh the local callback before testing again.
+Ask Claude Code or Codex:
+
+> Create a temporary tunnel for this app, generate the Zoom Development manifest using that tunnel, and give me the file to import. Keep it running while I test.
+
+### Prepare the tunnel and manifest
+
+Run this workflow from the app root when prompted. If the user supplies an HTTPS origin or this app already has a running tunnel, reuse that origin with the [existing endpoint workflow](#use-an-existing-https-endpoint). For a manifest-only request with no known origin, ask which endpoint to use or whether to open a temporary tunnel.
+
+1. Run `npm run setup:check` and install dependencies with `npm ci` if needed. Check `cloudflared --version`. If missing, install the [Cloudflare CLI](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) using the platform’s package manager (on macOS with Homebrew, `brew install cloudflared`). Quick Tunnels work without a Cloudflare account.
+2. Create `.env.local` from `.env.example` only if absent. Use the project's existing app and developer metadata. Keep secrets local. For the real-client server set `ZOOM_PREVIEW_MODE=false`, `NEXT_PUBLIC_ZOOM_MOCK_MODE=false`, and `NEXT_PUBLIC_DEBUG_ZOOM_APP=false` for the build and runtime.
+3. Start `npm run dev:zoom` in a persistent terminal session. Wait for the app to serve on loopback. If port 3000 is busy, use a free port via `PORT` and pass that same port to the next command.
+4. In a second persistent session, run `npm run dev:tunnel` (or `npm run dev:tunnel -- --port <port>`). Wait for **Development manifest** and **Home URL** in this session’s output. The helper writes `zoom-manifest.dev.json` from the origin Cloudflare assigned. A file left over from an earlier run is insufficient evidence of success.
+5. Open the generated JSON. Compare these values with the HTTPS origin printed by the running helper:
+
+   | Manifest field | Expected value |
+   | --- | --- |
+   | `features.development_home_uri` | The exact tunnel origin |
+   | `oauth_information.development_redirect_uri` | The origin followed by `/api/zoom/oauth/callback` |
+   | `oauth_information.oauth_allow_list` | Contains that full callback URL |
+   | `features.domain_allow_list` | Contains an entry whose `domain` is the tunnel hostname |
+
+6. Fetch `/api/zoom/config` through the public origin and confirm HTTP 200 with `previewMode` and `mockMode` both false. Allow a short retry for DNS propagation. If connectivity fails, report the actual error and distinguish file generation from public reachability.
+7. Give the user a link to the generated file in their checkout, the home URL, callback, and allowed hostname. Tell them the tunnel is public while running. Keep both processes alive for testing, retain their session handles, and stop the processes you started when the user asks to close the test. If the tunnel restarts, repeat the checks with the newly assigned origin and hand over the refreshed file.
+
+### Import and test in Zoom
+
+1. In Zoom Marketplace, open **Developer → Develop → Build from an app manifest**, upload the file and choose **Create**. For an existing development app, review its current manifest before using **Upload new manifest**. Confirm the Development home URL, callback, allowed domain, selected products and permissions. [Zoom manifest import](https://developers.zoom.us/docs/build-flow/manifests/)
+2. For in-client OAuth, copy the Development client ID and secret to `ZOOM_CLIENT_ID` and `ZOOM_CLIENT_SECRET` in `.env.local`. Set `ZOOM_REDIRECT_URI` to the callback printed by the helper. Leave the public redirect override empty. Restart **only** `npm run dev:zoom` so the tunnel URL stays valid.
+3. Install through **Local Test** and open the app on its configured Zoom surface. For Contact Center, enable the visual app for the intended test queue and check it during an eligible engagement. Stop the tunnel with Ctrl+C. A new quick tunnel gets a new hostname; regenerate the manifest, update the Development app and refresh the local callback before testing again.
 
 ### Use an existing HTTPS endpoint
 
@@ -42,7 +65,7 @@ An ngrok endpoint, named Cloudflare Tunnel or development deployment works with 
 npm run manifest:dev -- --url https://your-app.example.com
 ```
 
-The exporter reads the app contract and developer metadata from the environment or `.env.local`. It writes the same import file and prints the URLs to review. The export contains development URLs only.
+The exporter reads the app contract and developer metadata from the environment or `.env.local`. It writes the same import file and prints the URLs to review. Use the same four field checks above against the supplied origin, then return the file and Development URLs to the user.
 
 ## Sample apps
 
