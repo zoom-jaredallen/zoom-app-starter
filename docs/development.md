@@ -8,9 +8,9 @@ Run the preview commands from the project root.
 
 ```bash
 npm run preview:zoom -- --scenario zcc-switch-engagement --view collapsed --theme dark --open
-npm run test:preview-contract
-npm run test:preview:smoke
-npm run test:preview
+# In a second terminal
+npm run test:product:quick
+npm run verify:app
 ```
 
 `--scenario` chooses a built-in scenario, `--view` accepts `expanded` or `collapsed`, and `--theme` accepts `light`, `dark`, or `system`. `--open` opens the browser. The launcher binds to `127.0.0.1`, selects an available port when the default is busy, and prints a JSON readiness line with `event: "zoom-preview-ready"`, `url`, `pid`, and `scenario`. Use that URL rather than assuming a port. `--port <number>` requests a specific port; an occupied explicit port or unknown scenario fails. Stop the launcher with Ctrl-C to stop its child server.
@@ -54,12 +54,14 @@ Use only synthetic identities, engagement values, and fake authorization codes. 
 
 ### Deterministic Tests And Evidence
 
-First-feedback smoke: `npm run test:preview:smoke` runs five focused checks with one worker
+Simulator smoke: `npm run test:preview:smoke` runs five focused checks with one worker
 and saves screenshots, sanitized snapshots and SDK traces under `test-results/`, even on
 success. Override free test ports with `PREVIEW_TEST_PORT` and `PREVIEW_DISABLED_TEST_PORT`.
 After `npm ci`, `npm run setup:browser` checks that the installed Playwright can launch its headless Chromium. Browser test commands run this check before starting Next.js. If the browser is missing, run `npx playwright install chromium`.
 
-Run `npm run test:product` to exercise the actual app. Replace the blank-canvas block in [the product spec](../tests/product.spec.ts) when adding a feature. Drive one user action and assert its result, then pass the critical controls and output to `expectPrimaryWorkspace`. The product command writes each case’s iframe screenshot to `test-results/product/<case>/product.png` and attaches it to the Playwright report. The smoke command uses separate output directories.
+Use `npm run test:product:quick` for the 320 × 340 light case. It saves `product.png` under `test-results/product-quick/`. By default it starts and stops a local test server. Set `ZOOM_PREVIEW_URL` to the launcher's quoted URL to reuse an open preview from this checkout. The test selects its own scenario, view and theme in a fresh browser context. A mismatched checkout, disabled preview or unreachable URL fails the run.
+
+Run `npm run test:product` for the full matrix. Replace the blank-canvas block in [the product spec](../tests/product.spec.ts) when adding a feature. Drive one user action and assert its result, then pass the critical controls and output to `expectPrimaryWorkspace`. The product command writes each case’s iframe screenshot to `test-results/product/<case>/product.png` and attaches it to the Playwright report. The smoke command uses separate output directories.
 
 Call `preview.setFrameSize({ width, height })` after view or theme changes. It closes simulator controls, sizes the iframe in CSS pixels and checks the viewport inside it. Debug mode reserves the top 48px within that height. The surrounding browser window must have room for the requested frame. Keep natural host resizing in the shell tests. For a product layout label in the debug panel, pass it as the third argument to `useZoomDiagnostics`.
 
@@ -233,11 +235,7 @@ The starter template version is `0.2.1`; set `NEXT_PUBLIC_APP_BUILD_ID` before b
 to identify the app build. Its default `not configured` is an honest missing-value label,
 not a deployment ID.
 
-Run the full local gate:
-
-```bash
-npm run check
-```
+Run `npm run verify:app` for local handoff. It times the product matrix, simulator smoke and `npm run check` in sequence and exits at the first failed stage. Each smoke configuration uses its own test server.
 
 ### Clean Release UI
 

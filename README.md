@@ -18,12 +18,21 @@ npm run preview:zoom -- --open
 
 The launcher prints the local simulator URL. Select a synthetic engagement, change the panel size, and interact with your feature. Local simulation runs without Zoom credentials, a tunnel or an MCP server. After installation, the starter checks whether its version of Playwright can launch headless Chromium. If it reports a missing browser, run `npx playwright install chromium` before the automated tests. The interactive simulator uses your own browser.
 
+Build the feature in `src/components/SurfaceApp.tsx`. In [the product test](tests/product.spec.ts), replace the empty-canvas check with a user action and its expected result. Run the smallest light panel (320 × 340) first:
+
 ```sh
-npm run test:product
-npm run test:preview:smoke
+npm run test:product:quick
 ```
 
-Build the feature in `src/components/SurfaceApp.tsx`. In [the product test](tests/product.spec.ts), replace the empty-canvas check with a user action and its expected result. The same test runs at two iframe widths, two heights and in both themes. Find each case’s `product.png` under `test-results/product/` after running the commands above. Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
+If the simulator is already open, reuse its server from another terminal in the same checkout. Replace the example URL with the quoted URL printed by your launcher. The quick test verifies the checkout and preview configuration before running.
+
+```sh
+ZOOM_PREVIEW_URL='http://127.0.0.1:3030/__zoom-preview' npm run test:product:quick
+```
+
+Open `test-results/product-quick/<case>/product.png` to inspect the interaction. For final local verification, run `npm run verify:app`. It runs the full product spec across eight size/theme combinations, the enabled and disabled simulator smoke checks, and `npm run check` once each. It reports stage timings and stops on the first failure. Full product screenshots are under `test-results/product/`.
+
+Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
 
 ## Test inside Zoom Development
 

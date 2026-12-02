@@ -2,6 +2,8 @@ import { request, type APIRequestContext, type FullConfig } from '@playwright/te
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { checkoutHeader, checkoutId } from '../../scripts/previewLauncher/checkout';
+
 export const STARTUP_BUDGET_MS = 120_000;
 type WarmRequest = Pick<APIRequestContext, 'get'>;
 export type StartupReport = {
@@ -42,6 +44,19 @@ export default async function browserStartup(config: FullConfig) {
   const artifact = resolve(project.outputDir, '..', `${project.name}-startup-${Date.now()}.json`);
   const client = await request.newContext();
   try {
+    if (project.metadata.verifyCheckout) {
+      const config = await client.get(new URL('/api/zoom/config', baseURL).href, { maxRedirects: 0, timeout: 10_000 });
+      try {
+        if (config.status() !== 200 || config.headers()[checkoutHeader] !== checkoutId(process.cwd())) {
+          throw new Error('The supplied URL did not identify a dev preview from this checkout. Use the URL printed by its preview launcher.');
+        }
+        const modes = await config.json();
+        if (modes.previewMode !== true || modes.mockMode !== false) {
+          throw new Error('The supplied server must have preview mode enabled and mock mode disabled.');
+        }
+        console.log(`Reusing this checkout's preview at ${baseURL}`);
+      } finally { await config.dispose(); }
+    }
     await warmBrowserRoutes(client, baseURL, project.metadata.previewMode ? ['/__zoom-preview', '/'] : ['/'], report);
   } catch (error) {
     console.error(`Startup failed without retry. Retained report: ${artifact}. Report any explicit cold rerun separately.`);

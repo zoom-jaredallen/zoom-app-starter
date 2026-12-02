@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkoutHeader, checkoutId } from './scripts/previewLauncher/checkout';
 import { getPreviewTsconfig } from './scripts/preview-next-config';
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
@@ -52,7 +53,12 @@ const nextConfig: NextConfig = {
     root: projectRoot,
   },
   async headers() {
+    const localPreview = process.env.NODE_ENV === 'development' && process.env.ZOOM_PREVIEW_MODE === 'true';
     return [
+      ...(localPreview ? [{
+        source: '/api/zoom/config',
+        headers: [{ key: checkoutHeader, value: checkoutId(projectRoot) }],
+      }] : []),
       {
         source: '/:path*',
         headers: securityHeaders,

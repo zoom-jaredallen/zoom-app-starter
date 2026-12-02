@@ -32,7 +32,7 @@ alwaysApply: true
 - Preserve Zoom-required OWASP headers in `next.config.ts`.
 - Keep TS/TSX files at or below 200 lines.
 - Propagate traceId values through API responses and logs.
-- Run `npm run check` before handoff.
+- Run `npm run test:product:quick` during feature edits and `npm run verify:app` before local handoff.
 - Run `npm run test:release` before delivery; see [Clean release UI](../../docs/development.md#clean-release-ui) for production/deployed-origin checks without diagnostic chrome or gutter.
 - Run dependency-free `npm run setup:check` before installing; respect disk warnings and reuse installed Chromium.
 

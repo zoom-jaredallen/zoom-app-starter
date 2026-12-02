@@ -6,7 +6,8 @@ test.use({ previewOptions: { view: 'collapsed' } });
 for (const theme of ['light', 'dark'] as const) {
   for (const width of [320, 390]) {
     for (const height of [340, 553]) {
-      test(`product at ${width}×${height} in ${theme}`, async ({ page, preview }, info) => {
+      const tag = width === 320 && height === 340 && theme === 'light' ? ['@product-quick'] : [];
+      test(`product at ${width}×${height} in ${theme}`, { tag }, async ({ page, preview }, info) => {
         await preview.setTheme(theme);
         const frame = await preview.setFrameSize({ width, height });
         await expect(preview.app.locator('html')).toHaveAttribute('data-theme', theme);

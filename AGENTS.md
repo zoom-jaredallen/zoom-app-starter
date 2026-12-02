@@ -5,7 +5,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 ## Build and test a feature
 
 1. From the project root run `npm run setup:check` and install with `npm ci`. Build the requested workflow in `src/components/SurfaceApp.tsx`; update `zoom-app.contract.json` when its products, capabilities or OAuth needs change.
-2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Replace the empty-canvas block in `tests/product.spec.ts` with a user action and its expected result. Run `npm run test:product` and `npm run test:preview:smoke`.
+2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Replace the empty-canvas block in `tests/product.spec.ts` with a user action and its expected result. Run `npm run test:product:quick` first. With the launcher running, set `ZOOM_PREVIEW_URL` to its quoted URL for this command. Check the resulting interaction and screenshot. Run `npm run verify:app` for final local verification.
 3. When the user asks for a testing tunnel or a Zoom Dev manifest, execute [Prepare the tunnel and manifest](README.md#prepare-the-tunnel-and-manifest) on their behalf. Set `ZOOM_APP_NAME` in `.env.local` from the user's app name or feature prompt. Preserve an explicitly configured name and developer contact details. Report any metadata fields still using placeholders with the verified file and its Development URLs. Keep any requested tunnel running for their test.
 
 ## Product UI
@@ -56,14 +56,11 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 ## Delivery Checklist
 
 - Before dependency installation run `npm run setup:check`; heed disk warnings and reuse installed Chromium. Do not omit native optional dependencies or claim a copied node_modules fixture is a clean install.
-- `npm run check`
-- `npm run validate:contract`
-- `npm run typecheck`
-- `npm run build`
+- Run `npm run verify:app` once for local handoff. It runs the product matrix, simulator smoke and `check`, including contract validation, typecheck, tests and build.
 - Before deployment, verify the OpenNext build and smoke the Worker with `npm run preview`; Next build alone is insufficient. See [Cloudflare](docs/development.md#cloudflare).
 - `npm run test:render` when UI or security headers change.
 - `npm run test:release` before delivery; see [Clean release UI](docs/development.md#clean-release-ui) for local production and deployed-origin checks. Preserve resolved `data-debug` on the surface shell so the gate waits for runtime config.
-- `npm run verify:agent` for machine-readable regression output.
+- Use `npm run verify:agent` when machine-readable regression output is requested.
 - Verify no secret-like values are committed.
 - Confirm Development Home URL, redirect URL, and domain allow list match the deployed HTTPS URL.
 - In the product spec, call `preview.setFrameSize({ width, height })` after changing view or theme. It closes simulator controls and verifies the iframe viewport. Assert critical output and primary controls simultaneously visible without scrolling at 320/390px collapsed widths and short iframe heights; use `expectPrimaryWorkspace` in `tests/helpers/previewLayout.ts` and capture clean product screenshots. Reachability after `scrollIntoViewIfNeeded` is insufficient.
@@ -75,7 +72,7 @@ Read [Browser Preview](docs/development.md#browser-preview) when implementing UI
 
 1. From the app directory, run `npm run preview:zoom -- --scenario zcc-inbound-voice-active --view expanded --theme system --open`. Use the readiness JSON URL for the dev-only `/__zoom-preview` shell marked `Simulated Zoom environment`; it embeds the actual app with a fake SDK.
 2. Open **Zoom simulator** from the bottom-right launcher for scenario, view/theme, running-context Apply, and guarded ZCC events. Exercise **Expand app** / **Collapse app**, **Reload app**, **Close app** / **Reopen app** in the app header. The ordinary app remains blank; view/theme and close/reopen retain its mounted iframe. Playwright uses `tests/helpers/previewDriver.ts`, waiting for readiness and command acknowledgements instead of fixed sleeps. Capture sanitized snapshots and SDK traces on failure.
-3. Start with `npm run test:preview:smoke` for SDK readiness, both views/themes, mobile fit and disabled-preview gates. It saves screenshots and sanitized SDK evidence on success. Then run `npm run test:preview` and the delivery checks. Report simulation evidence separately from real-client results.
+3. Use `test:product:quick` during feature edits. The final `verify:app` includes the smoke checks for SDK readiness, views/themes, mobile fit and disabled preview. Run the broader `npm run test:preview` when changing simulator behavior. Report simulation evidence separately from real-client results.
 4. Deploy with server flag `ZOOM_PREVIEW_MODE` unset and mock mode disabled, verify the preview route returns 404, and complete the **real-client release gate** in Zoom Workplace before declaring integration complete. Record unavailable native checks as pending.
 
 Keep preview server-authorized: public flags or query parameters alone must not activate it. Use synthetic fixtures only. Preview OAuth models presentation states; never send fake codes to real `/api/zoom/oauth/*` routes, call real `/api/zoom/me` sessions or Zoom token endpoints, or load real credentials/customer data. Isolate feature REST requests with synthetic fixtures. Simulator success does not certify Marketplace configuration, native permissions, WebView behavior, or real OAuth.
