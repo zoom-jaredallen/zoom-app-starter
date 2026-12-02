@@ -33,12 +33,12 @@ alwaysApply: true
 - Keep TS/TSX files at or below 200 lines.
 - Propagate traceId values through API responses and logs.
 - Run `npm run check` before handoff.
-- Run `npm run test:release` before delivery; see [Clean release UI](../../README.md#clean-release-ui) for production/deployed-origin checks without diagnostic chrome or gutter.
+- Run `npm run test:release` before delivery; see [Clean release UI](../../docs/development.md#clean-release-ui) for production/deployed-origin checks without diagnostic chrome or gutter.
 - Run dependency-free `npm run setup:check` before installing; respect disk warnings and reuse installed Chromium.
 
 ## Browser Preview
 
-- For UI, SDK state flows, or browser tests, read [Browser Preview](../../README.md#browser-preview) for scenarios, artifacts, and the native checklist.
+- For UI, SDK state flows, or browser tests, read [Browser Preview](../../docs/development.md#browser-preview) for scenarios, artifacts, and the native checklist.
 - From the app directory, run `npm run preview:zoom -- --scenario zcc-inbound-voice-active --view expanded --theme system --open`; use the printed readiness URL for dev-only `/__zoom-preview`, marked `Simulated Zoom environment`, which embeds the actual app with a fake SDK.
 - Interact/test, then run `npm run test:preview` before deployment. Cover expanded/collapsed views and light/dark themes; use the Playwright preview driver with readiness and request-ID acknowledgements instead of fixed sleeps. Report sanitized snapshots and SDK traces on failure.
 - Open **Zoom simulator** from the bottom-right launcher for scenario, view/theme, running-context Apply and guarded ZCC events. App-header controls are **Expand app** / **Collapse app**, **Reload app**, **Close app** / **Reopen app**; view/theme and close/reopen retain the mounted blank app.

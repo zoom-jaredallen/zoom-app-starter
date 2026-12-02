@@ -1,3 +1,4 @@
+import { ZOOM_SURFACE_TEMPLATE_VERSION } from '../src/zoom/templateInfo';
 import { expect, test } from '@playwright/test';
 
 declare global {
@@ -140,7 +141,7 @@ test('shows SDK diagnostics from the debug icon when enabled', async ({ page }) 
   await expect(page.getByText('6.2.5')).toBeVisible();
   await expect(page.getByText('none')).toBeVisible();
   await expect(page.getByText(/light|dark/).first()).toBeVisible();
-  await expect(page.getByText('0.2.0', { exact: true })).toBeVisible();
+  await expect(page.getByText(ZOOM_SURFACE_TEMPLATE_VERSION, { exact: true })).toBeVisible();
 
   const box = await page.getByRole('dialog', { name: 'Debug diagnostics' }).boundingBox();
   expect(box?.x).toBeGreaterThanOrEqual(0);

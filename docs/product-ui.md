@@ -115,4 +115,4 @@ For generated UI, check light and dark, expanded and short 320/390px collapsed p
 visible focus, and simultaneous access to primary controls. Add a PWA-shaped iframe
 case below 600px, absent/stale SDK expansion events, independent host/browser themes,
 blocked storage, preference reload and resize persistence. These are synthetic checks;
-report real-client evidence separately using the [release gate](../README.md#real-client-release-gate).
+report real-client evidence separately using the [release gate](development.md#real-client-release-gate).

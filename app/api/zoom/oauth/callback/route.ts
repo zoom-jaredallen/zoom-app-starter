@@ -5,7 +5,7 @@ import { ZOOM_OAUTH_ENABLED } from '@/src/zoom/contractRuntime';
 export async function GET(request: NextRequest) {
   const traceId = getRequestTraceId(request.headers);
   if (!ZOOM_OAUTH_ENABLED) {
-    const response = NextResponse.redirect(new URL('/zoom/install', request.url), 303);
+    const response = new NextResponse(null, { status: 303, headers: { location: '/zoom/install' } });
     response.headers.set('cache-control', 'no-store');
     response.headers.set('referrer-policy', 'no-referrer');
     response.headers.set('x-trace-id', traceId);

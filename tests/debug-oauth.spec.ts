@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { ZOOM_OAUTH_ENABLED } from '../src/zoom/contractRuntime';
+
 declare global {
   interface Window {
     __zoomAuthorizeCalls?: number;
@@ -18,7 +20,9 @@ test('debug OAuth probe checks the API session without starting authorization', 
       }),
     });
   });
+  let probes = 0;
   await page.route('/api/zoom/me', async (route) => {
+    probes++;
     await route.fulfill({
       contentType: 'application/json',
       status: 401,
@@ -54,8 +58,14 @@ test('debug OAuth probe checks the API session without starting authorization', 
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Open debug panel' }).click();
-  await page.getByRole('button', { name: 'Probe OAuth session' }).click();
-
-  await expect(page.getByText('unauthorized')).toBeVisible();
+  const probe = page.getByRole('button', { name: 'Probe OAuth session' });
+  if (ZOOM_OAUTH_ENABLED) {
+    await probe.click();
+    await expect(page.getByText('unauthorized')).toBeVisible();
+    expect(probes).toBe(1);
+  } else {
+    await expect(probe).toBeDisabled();
+    expect(probes).toBe(0);
+  }
   await expect.poll(() => page.evaluate(() => window.__zoomAuthorizeCalls)).toBe(0);
 });

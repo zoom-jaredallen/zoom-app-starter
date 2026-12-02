@@ -6,7 +6,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 
 1. From the project root run `npm run setup:check` and install with `npm ci`. Build the requested workflow in `src/components/SurfaceApp.tsx`; update `zoom-app.contract.json` when its products, capabilities or OAuth needs change.
 2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Adapt the blank-canvas assertions to the intended product behavior and run `npm run test:preview:smoke`.
-3. When the user asks for a testing tunnel or a Zoom Dev manifest, execute [Prepare the tunnel and manifest](README.md#prepare-the-tunnel-and-manifest) on their behalf. Return the verified manifest file and its Development URLs. Keep any requested tunnel running for their test.
+3. When the user asks for a testing tunnel or a Zoom Dev manifest, execute [Prepare the tunnel and manifest](README.md#prepare-the-tunnel-and-manifest) on their behalf. Set `ZOOM_APP_NAME` in `.env.local` from the user's app name or feature prompt. Preserve an explicitly configured name and developer contact details. Report any metadata fields still using placeholders with the verified file and its Development URLs. Keep any requested tunnel running for their test.
 
 ## Product UI
 
@@ -60,9 +60,9 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 - `npm run validate:contract`
 - `npm run typecheck`
 - `npm run build`
-- Before deployment, verify the OpenNext build and smoke the Worker with `npm run preview`; Next build alone is insufficient. See [Cloudflare](README.md#cloudflare).
+- Before deployment, verify the OpenNext build and smoke the Worker with `npm run preview`; Next build alone is insufficient. See [Cloudflare](docs/development.md#cloudflare).
 - `npm run test:render` when UI or security headers change.
-- `npm run test:release` before delivery; see [Clean release UI](README.md#clean-release-ui) for local production and deployed-origin checks. Preserve resolved `data-debug` on the surface shell so the gate waits for runtime config.
+- `npm run test:release` before delivery; see [Clean release UI](docs/development.md#clean-release-ui) for local production and deployed-origin checks. Preserve resolved `data-debug` on the surface shell so the gate waits for runtime config.
 - `npm run verify:agent` for machine-readable regression output.
 - Verify no secret-like values are committed.
 - Confirm Development Home URL, redirect URL, and domain allow list match the deployed HTTPS URL.
@@ -71,7 +71,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 
 ## Browser Preview Workflow
 
-Read [Browser Preview](README.md#browser-preview) when implementing UI, SDK state flows, or browser tests; it defines scenarios, launcher options, artifacts, and the native checklist.
+Read [Browser Preview](docs/development.md#browser-preview) when implementing UI, SDK state flows, or browser tests; it defines scenarios, launcher options, artifacts, and the native checklist.
 
 1. From the app directory, run `npm run preview:zoom -- --scenario zcc-inbound-voice-active --view expanded --theme system --open`. Use the readiness JSON URL for the dev-only `/__zoom-preview` shell marked `Simulated Zoom environment`; it embeds the actual app with a fake SDK.
 2. Open **Zoom simulator** from the bottom-right launcher for scenario, view/theme, running-context Apply, and guarded ZCC events. Exercise **Expand app** / **Collapse app**, **Reload app**, **Close app** / **Reopen app** in the app header. The ordinary app remains blank; view/theme and close/reopen retain its mounted iframe. Playwright uses `tests/helpers/previewDriver.ts`, waiting for readiness and command acknowledgements instead of fixed sleeps. Capture sanitized snapshots and SDK traces on failure.
@@ -86,7 +86,7 @@ Inspect **Current running context** separately from **Draft running context** an
 
 - Use `/api/debug/health` to confirm sanitized runtime readiness without exposing credentials.
 - Enable `NEXT_PUBLIC_DEBUG_ZOOM_APP=true` for SDK/config state, running context, supported/unsupported APIs, measured width/height, SDK view source, appearance source/preference, versions and sanitized errors. Product layout is feature-owned; a template version is not an app build identity. Missing build metadata stays unknown.
-- For PWA manifest/iframe headers, Local Test receipts and queue preflight, read [Real-client release gate](README.md#real-client-release-gate). For compilation timeouts and rerun reporting, read [Deterministic tests and evidence](README.md#deterministic-tests-and-evidence).
+- For PWA manifest/iframe headers, Local Test receipts and queue preflight, read [Real-client release gate](docs/development.md#real-client-release-gate). For compilation timeouts and rerun reporting, read [Deterministic tests and evidence](docs/development.md#deterministic-tests-and-evidence).
 - Use `npm run debug:health` with `APP_URL=https://your-preview.example.com` to inspect a running deployment.
 - Use Playwright traces from `npm run test:render` when diagnosing rendering, layout, header, or interaction failures.
 - Keep logs structured JSON with consistent `traceId` values so local output, hosting logs, and agent reports can be correlated.

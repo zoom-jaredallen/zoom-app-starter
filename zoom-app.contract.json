@@ -23,8 +23,6 @@
   "sdk": {
     "configVersion": "0.16",
     "requiredApis": [
-      "authorize",
-      "onAuthorized",
       "getSupportedJsApis",
       "getUserContext",
       "getRunningContext",
@@ -40,11 +38,11 @@
       "onEngagementStatusChange",
       "onEngagementVariableValueChange"
     ],
-    "optionalApis": ["promptAuthorize", "onExpandApp", "expandApp", "onRunningContextChange"]
+    "optionalApis": ["onExpandApp", "expandApp", "onRunningContextChange"]
   },
   "oauth": {
-    "flow": "in-client-pkce",
-    "scopes": ["user:read:email"],
+    "flow": "none",
+    "scopes": [],
     "credentialStorage": "server-side"
   },
   "deployment": {

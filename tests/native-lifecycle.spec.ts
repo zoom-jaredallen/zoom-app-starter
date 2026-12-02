@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { ZOOM_OAUTH_ENABLED } from '../src/zoom/contractRuntime';
+
 test('native view events update the real hook and stale events cannot overwrite them', async ({ page }) => {
   await page.route('/api/zoom/config', (route) => route.fulfill({ contentType: 'application/json',
     body: JSON.stringify({ mockMode: false, previewMode: false, debug: true }) }));
@@ -86,5 +88,5 @@ test('subscribes after config but before optional reads and discards superseded 
   await expect(dialog.getByText('inContactCenter', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() =>
     (window as unknown as { __nativeLifecycle: { registrations: string[] } }).__nativeLifecycle.registrations))
-    .toEqual(['authorized', 'user', 'running', 'engagement']);
+    .toEqual([...(ZOOM_OAUTH_ENABLED ? ['authorized'] : []), 'user', 'running', 'engagement']);
 });

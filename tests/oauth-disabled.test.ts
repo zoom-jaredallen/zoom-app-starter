@@ -51,7 +51,7 @@ test('REST-free installation discards authorization parameters without token exc
   const response = await routes.GET({ url: 'https://app.example/api/zoom/oauth/callback?code=synthetic&state=synthetic',
     headers: new Headers(), get cookies() { throw Error('Must not read cookies'); } });
   assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), 'https://app.example/zoom/install');
+  assert.equal(response.headers.get('location'), '/zoom/install');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   assert.equal((await response.text()).includes('synthetic'), false);

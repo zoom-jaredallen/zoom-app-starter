@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 import { loadManifestEnv, saveDevManifest } from './dev-manifest';
+import { verifyPublicConfig } from './tunnel-readiness';
 
 async function run() {
   loadManifestEnv();
@@ -26,9 +27,11 @@ async function run() {
   const tunnel = spawn('cloudflared', ['tunnel', '--no-autoupdate', '--url', localUrl], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const stop = () => { tunnel.kill('SIGTERM'); };
+  const controller = new AbortController();
+  const stop = () => { controller.abort(); tunnel.kill('SIGTERM'); };
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  let checking = false;
   let published = false;
   const timeout = setTimeout(() => {
     console.error('Cloudflare did not return a Quick Tunnel URL within 60 seconds.');
@@ -36,15 +39,20 @@ async function run() {
     stop();
   }, 60_000);
   for (const stream of [tunnel.stdout, tunnel.stderr]) {
-    createInterface({ input: stream }).on('line', (line: string) => {
+    createInterface({ input: stream }).on('line', async (line: string) => {
       const origin = line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com(?=\s|$)/i)?.[0];
-      if (origin && !published) {
+      if (origin && !checking && !controller.signal.aborted) {
+        checking = true;
         clearTimeout(timeout);
         try {
+          console.log('Checking public tunnel:', origin);
+          await verifyPublicConfig(origin, controller.signal);
+          if (controller.signal.aborted) return;
           saveDevManifest(origin);
           published = true;
-          console.log('Keep this process running during the Zoom test. Ctrl+C closes the tunnel.');
+          console.log('Public config verified. Keep this process running during the Zoom test. Ctrl+C closes the tunnel.');
         } catch (error) {
+          if (controller.signal.aborted) return;
           console.error(error);
           process.exitCode = 1;
           stop();
@@ -57,6 +65,7 @@ async function run() {
     process.exitCode = 1;
   });
   tunnel.on('close', (code) => {
+    controller.abort();
     clearTimeout(timeout);
     process.off('SIGINT', stop);
     process.off('SIGTERM', stop);
