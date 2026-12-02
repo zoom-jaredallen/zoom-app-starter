@@ -1,10 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-import { ZOOM_OAUTH_ENABLED } from '../src/zoom/contractRuntime';
+import { GENERIC_CAPABILITIES } from './helpers/genericContract';
+import { installGenericSurfaceFixture } from './helpers/genericSurfaceFixture';
 
-test('native view events update the real hook and stale events cannot overwrite them', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
+  await installGenericSurfaceFixture(page, 'top-level');
   await page.route('/api/zoom/config', (route) => route.fulfill({ contentType: 'application/json',
     body: JSON.stringify({ mockMode: false, previewMode: false, debug: true }) }));
+});
+
+test('native view events update the real hook and stale events cannot overwrite them', async ({ page }) => {
   await page.addInitScript(() => {
     let expand: (event: unknown) => void = () => {};
     Object.assign(window, {
@@ -37,35 +42,38 @@ test('native view events update the real hook and stale events cannot overwrite 
 });
 
 test('subscribes after config but before optional reads and discards superseded context', async ({ page }) => {
-  await page.route('/api/zoom/config', (route) => route.fulfill({ contentType: 'application/json',
-    body: JSON.stringify({ mockMode: false, previewMode: false, debug: true }) }));
+  const capabilities = new Set<string>(GENERIC_CAPABILITIES);
+  const expectedCalls = ['onAuthorized', 'onMyUserContextChange', 'onRunningContextChange', 'onEngagementContextChange']
+    .filter(event => capabilities.has(event));
+  expectedCalls.push('getUserContext');
   await page.addInitScript(() => {
     let context = 'inContactCenter';
     let configured = false;
     let reads = 0;
     let release!: () => void;
-    const registrations: string[] = [];
+    const calls: string[] = [];
     const handlers = new Map<string, () => void>();
     const register = (name: string) => (handler: () => void) => {
       if (!configured) throw new Error('registered before config');
-      registrations.push(name); handlers.set(name, handler);
+      calls.push(name); handlers.set(name, handler);
     };
     Object.assign(window, {
       __nativeLifecycle: {
-        pending: false, registrations,
-        change() { context = 'inMainClient'; handlers.get('running')?.(); },
+        pending: false, calls,
+        change() { context = 'inMainClient'; handlers.get('onRunningContextChange')?.(); },
         release() { release(); },
       },
       zoomSdk: {
         config: async () => { configured = true; return { runningContext: context, unsupportedApis: [] }; },
         getUserContext: () => {
           if (++reads !== 1) return Promise.resolve({ screenName: 'Synthetic Agent' });
+          calls.push('getUserContext');
           (window as unknown as { __nativeLifecycle: { pending: boolean } }).__nativeLifecycle.pending = true;
           return new Promise((resolve) => { release = () => resolve({ screenName: 'Old Agent' }); });
         },
         getRunningContext: async () => ({ context }),
-        onAuthorized: register('authorized'), onMyUserContextChange: register('user'),
-        onRunningContextChange: register('running'), onEngagementContextChange: register('engagement'),
+        onAuthorized: register('onAuthorized'), onMyUserContextChange: register('onMyUserContextChange'),
+        onRunningContextChange: register('onRunningContextChange'), onEngagementContextChange: register('onEngagementContextChange'),
         removeEventListener() {},
       },
     });
@@ -75,8 +83,8 @@ test('subscribes after config but before optional reads and discards superseded 
   await expect.poll(() => page.evaluate(() =>
     (window as unknown as { __nativeLifecycle: { pending: boolean } }).__nativeLifecycle.pending)).toBe(true);
   expect(await page.evaluate(() =>
-    (window as unknown as { __nativeLifecycle: { registrations: string[] } }).__nativeLifecycle.registrations))
-    .toContain('running');
+    (window as unknown as { __nativeLifecycle: { calls: string[] } }).__nativeLifecycle.calls))
+    .toEqual(expectedCalls);
   await page.evaluate(() => (window as unknown as { __nativeLifecycle: { change(): void } }).__nativeLifecycle.change());
   const dialog = page.getByRole('dialog', { name: 'Debug diagnostics' });
   await expect(dialog.getByText('inMainClient', { exact: true })).toBeVisible();
@@ -87,6 +95,6 @@ test('subscribes after config but before optional reads and discards superseded 
   await expect(dialog.getByText('inMainClient', { exact: true })).toBeVisible();
   await expect(dialog.getByText('inContactCenter', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() =>
-    (window as unknown as { __nativeLifecycle: { registrations: string[] } }).__nativeLifecycle.registrations))
-    .toEqual([...(ZOOM_OAUTH_ENABLED ? ['authorized'] : []), 'user', 'running', 'engagement']);
+    (window as unknown as { __nativeLifecycle: { calls: string[] } }).__nativeLifecycle.calls))
+    .toEqual(expectedCalls);
 });
