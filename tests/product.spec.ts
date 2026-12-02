@@ -18,7 +18,8 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(canvas.locator(':scope > *')).toHaveCount(0);
         await expectPrimaryWorkspace(page, [canvas], frame);
 
-        await info.attach('product.png', { body: await frame.screenshot(), contentType: 'image/png' });
+        const body = await frame.screenshot({ path: info.outputPath('product.png') });
+        await info.attach('product.png', { body, contentType: 'image/png' });
       });
     }
   }

@@ -23,7 +23,7 @@ npm run test:product
 npm run test:preview:smoke
 ```
 
-Build the feature in `src/components/SurfaceApp.tsx`. In [the product test](tests/product.spec.ts), replace the empty-canvas check with a user action and its expected result. The same test runs at two iframe widths, two heights and in both themes. Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
+Build the feature in `src/components/SurfaceApp.tsx`. In [the product test](tests/product.spec.ts), replace the empty-canvas check with a user action and its expected result. The same test runs at two iframe widths, two heights and in both themes. Find each case’s `product.png` under `test-results/product/` after running the commands above. Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
 
 ## Test inside Zoom Development
 

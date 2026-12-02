@@ -59,7 +59,7 @@ and saves screenshots, sanitized snapshots and SDK traces under `test-results/`,
 success. Override free test ports with `PREVIEW_TEST_PORT` and `PREVIEW_DISABLED_TEST_PORT`.
 After `npm ci`, `npm run setup:browser` checks that the installed Playwright can launch its headless Chromium. Browser test commands run this check before starting Next.js. If the browser is missing, run `npx playwright install chromium`.
 
-Run `npm run test:product` to exercise the actual app. Replace the blank-canvas block in [the product spec](../tests/product.spec.ts) when adding a feature. Drive one user action and assert its result, then pass the critical controls and output to `expectPrimaryWorkspace`. Each case saves an iframe screenshot.
+Run `npm run test:product` to exercise the actual app. Replace the blank-canvas block in [the product spec](../tests/product.spec.ts) when adding a feature. Drive one user action and assert its result, then pass the critical controls and output to `expectPrimaryWorkspace`. The product command writes each case’s iframe screenshot to `test-results/product/<case>/product.png` and attaches it to the Playwright report. The smoke command uses separate output directories.
 
 Call `preview.setFrameSize({ width, height })` after view or theme changes. It closes simulator controls, sizes the iframe in CSS pixels and checks the viewport inside it. Debug mode reserves the top 48px within that height. The surrounding browser window must have room for the requested frame. Keep natural host resizing in the shell tests. For a product layout label in the debug panel, pass it as the third argument to `useZoomDiagnostics`.
 

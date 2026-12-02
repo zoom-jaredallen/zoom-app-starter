@@ -21,7 +21,7 @@
     "test:app-kit": "tsx scripts/test-zcc-app-kit.ts",
     "validate:contract": "tsx scripts/validate-zoom-app-contract.ts",
     "test:render": "node scripts/check-browser.mjs && playwright test --project=chromium",
-    "test:product": "node scripts/check-browser.mjs && playwright test --project=preview product.spec.ts --workers=1",
+    "test:product": "node scripts/check-browser.mjs && playwright test --project=preview product.spec.ts --workers=1 --output=test-results/product",
     "test:release": "node scripts/check-browser.mjs && playwright test --project=release --workers=1",
     "test:pwa": "node scripts/check-browser.mjs && playwright test --project=preview pwa- --workers=1",
     "preview:zoom": "tsx scripts/launch-zoom-preview.ts",

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { createServer } from 'node:net';
+import { createServer, type AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { parseOptions, previewUrl } from './previewLauncher/options';
 import { BUILT_IN_ZOOM_SCENARIOS } from '../src/zoom/simulator/scenarios';
 
 const filename = fileURLToPath(import.meta.url);
@@ -19,11 +21,11 @@ async function waitFor(check: () => boolean, timeout = 20_000) {
   }
 }
 
-function start(args: string[] = [], kind = 'ready', real = false) {
+function start(args: string[] = [], kind = 'ready', { real = false, preferredPort = 0 } = {}) {
   const entry = real ? fileURLToPath(new URL('launch-zoom-preview.ts', scripts)) : filename;
-  const child = spawn(process.execPath, ['--import', 'tsx', entry, ...(!real ? ['--fixture'] : []), ...args], {
+  const child = spawn(process.execPath, ['--import', 'tsx', entry, ...(real ? [] : ['--fixture']), ...args], {
     cwd: fileURLToPath(new URL('../', scripts)),
-    env: { ...process.env, TEST_PREVIEW_KIND: kind }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, TEST_PREVIEW_KIND: kind, TEST_PREVIEW_PORT: String(preferredPort) }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   children.push(child);
   const result = { child, stdout: '', stderr: '', code: null as number | null, closed: false };
@@ -40,9 +42,9 @@ function start(args: string[] = [], kind = 'ready', real = false) {
 }
 
 async function fixture() {
-  const { parseOptions } = await import('./previewLauncher/options');
   const { launchPreview } = await import('./previewLauncher/launch');
   const options = parseOptions(process.argv.slice(3), Object.keys(BUILT_IN_ZOOM_SCENARIOS));
+  if (!options.explicitPort) options.port = Number(process.env.TEST_PREVIEW_PORT ?? 0);
   const kind = process.env.TEST_PREVIEW_KIND;
   const source = `
     const http = require('node:http'); const paths = [];
@@ -79,8 +81,7 @@ async function fixture() {
 
 async function main() {
   await (await import('./test-preview-launcher-inherited-stdio')).testInheritedStdio();
-  assert.ok(existsSync(new URL('launch-zoom-preview.ts', scripts)), 'Task 6 launcher is missing');
-  const { parseOptions, previewUrl } = await import('./previewLauncher/options');
+  assert.ok(existsSync(new URL('launch-zoom-preview.ts', scripts)), 'Preview launcher is missing');
   const { selectPort } = await import('./previewLauncher/port');
   const { browserCommand } = await import('./previewLauncher/browser');
   const ids = Object.keys(BUILT_IN_ZOOM_SCENARIOS);
@@ -110,18 +111,17 @@ async function main() {
   ] as const) assert.deepEqual(browserCommand(encoded, platform), { file, args: [...args] });
   assert.throws(() => browserCommand(encoded, 'aix'), /Unsupported/);
 
-  const occupied = createServer();
-  await new Promise<void>((resolve, reject) => {
-    occupied.once('error', reject); occupied.listen(3030, '127.0.0.1', resolve);
-  });
+  const occupied = createServer().listen(0, '127.0.0.1');
+  await once(occupied, 'listening');
+  const preferredPort = (occupied.address() as AddressInfo).port;
   try {
-    assert.notEqual(await selectPort(3030, false), 3030);
-    await assert.rejects(selectPort(3030, true), /3030.*occupied|occupied.*3030/i);
-    const blocked = start(['--port', '3030']);
+    assert.notEqual(await selectPort(preferredPort, false), preferredPort);
+    await assert.rejects(selectPort(preferredPort, true), { message: `Preview port ${preferredPort} is occupied; choose another --port` });
+    const blocked = start(['--port', String(preferredPort)]);
     await waitFor(() => blocked.closed);
     assert.equal(blocked.code, 1); assert.equal(blocked.stdout, '');
     assert.match(blocked.stderr, /occupied/); assert.doesNotMatch(blocked.stderr, /child-stdout/);
-    const running = start(['--view', 'collapsed', '--theme', 'dark', '--open']);
+    const running = start(['--view', 'collapsed', '--theme', 'dark', '--open'], 'ready', { preferredPort });
     await waitFor(() => running.stdout.includes('\n'));
     const ready = JSON.parse(running.stdout);
     assert.deepEqual(Object.keys(ready).sort(), ['event', 'pid', 'scenario', 'url']);
@@ -129,7 +129,7 @@ async function main() {
     assert.equal(ready.scenario, 'zcc-inbound-voice-active');
     assert.ok(Number.isInteger(ready.pid) && ready.pid > 0);
     const url = new URL(ready.url);
-    assert.equal(url.hostname, '127.0.0.1'); assert.notEqual(url.port, '3030');
+    assert.equal(url.hostname, '127.0.0.1'); assert.notEqual(url.port, String(preferredPort));
     assert.equal(url.searchParams.get('view'), 'collapsed');
     assert.equal(url.searchParams.get('theme'), 'dark');
     const body = await (await fetch(ready.url)).json();
@@ -145,10 +145,10 @@ async function main() {
     await assert.rejects(fetch(ready.url));
     assert.throws(() => process.kill(ready.pid, 0), /ESRCH/);
   } finally { await new Promise<void>((resolve) => occupied.close(() => resolve())); }
-  assert.equal(await selectPort(3030, false), 3030);
-  const tree = start([], 'tree');
+  assert.equal(await selectPort(preferredPort, false), preferredPort);
+  const tree = start([], 'tree', { preferredPort });
   await waitFor(() => tree.stdout.includes('\n') && tree.stderr.includes('worker-pid:'));
-  assert.equal(new URL(JSON.parse(tree.stdout).url).port, '3030');
+  assert.equal(new URL(JSON.parse(tree.stdout).url).port, String(preferredPort));
   const workerPid = Number(tree.stderr.match(/worker-pid:(\d+)/)![1]);
   tree.child.kill('SIGINT'); await waitFor(() => tree.closed);
   assert.equal(tree.code, 0);
@@ -179,7 +179,7 @@ async function main() {
   const raw = start([], 'rawsignal'); await waitFor(() => raw.stderr.includes('server-pid:'));
   raw.child.kill('SIGINT'); await waitFor(() => raw.closed);
   assert.equal(raw.code, 130); assert.equal(raw.stdout, '');
-  const invalid = start(['--scenario', 'missing'], 'ready', true);
+  const invalid = start(['--scenario', 'missing'], 'ready', { real: true });
   await waitFor(() => invalid.closed);
   assert.equal(invalid.code, 1); assert.equal(invalid.stdout, '');
   assert.match(invalid.stderr, /Unknown Zoom preview scenario/);
