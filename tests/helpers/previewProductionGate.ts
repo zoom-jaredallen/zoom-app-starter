@@ -76,8 +76,8 @@ try {
     "connect-src 'self' https://*.zoom.us https://*.zoom.com https://api.zoom.us",
     "media-src 'self' data: blob:", "worker-src 'self' blob:", "manifest-src 'self'",
   ].join('; '));
-  await expect(page.getByTestId('zoom-surface-root')).toHaveText('');
-  await page.screenshot({ path: resolve(evidence, 'production-blank.png') });
+  await expect(page.getByTestId('zoom-surface-root')).toBeVisible();
+  await page.screenshot({ path: resolve(evidence, 'production-app.png') });
   await page.getByRole('button', { name: 'Open debug panel' }).click();
   await expect(page.getByRole('dialog', { name: 'Debug diagnostics' })
     .getByText('The Zoom Apps SDK is not supported by this browser')).toBeVisible();
@@ -85,7 +85,7 @@ try {
   assert.deepEqual(forbidden, []);
   await page.screenshot({ path: resolve(evidence, 'production-real-sdk.png') });
   const result = { port, dist, serverPreview: false, publicPreview: true, mock: false,
-    previewRoutes: [404, 404], realSdkBrowserError: true, blankProduct: true, securityHeaders: 'unchanged', forbiddenRequests: forbidden };
+    previewRoutes: [404, 404], realSdkBrowserError: true, productShellVisible: true, securityHeaders: 'unchanged', forbiddenRequests: forbidden };
   await writeFile(resolve(evidence, 'gate.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
   await context.close();

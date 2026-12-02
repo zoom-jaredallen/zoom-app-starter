@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test('renders a blank Zoom surface shell by default', async ({ page }) => {
+test('renders the Zoom surface shell by default', async ({ page }) => {
   const response = await page.goto('/');
 
   expect(response?.headers()['strict-transport-security']).toBeTruthy();
@@ -16,7 +16,6 @@ test('renders a blank Zoom surface shell by default', async ({ page }) => {
   expect(response?.headers()['referrer-policy']).toBe('no-referrer');
 
   await expect(page.getByTestId('zoom-surface-root')).toBeVisible();
-  await expect(page.getByRole('heading')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open debug panel' })).toHaveCount(0);
 });
 
@@ -60,7 +59,7 @@ test('exposes runtime public Zoom config without secrets', async ({ request }) =
   expect(JSON.stringify(payload)).not.toContain(process.env.ZOOM_CLIENT_SECRET ?? 'no-secret-configured');
 });
 
-test('adapts blank surface tokens to the browser dark preference', async ({ page }) => {
+test('adapts surface tokens to the browser dark preference', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   const response = await page.goto('/');
 

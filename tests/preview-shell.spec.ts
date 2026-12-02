@@ -31,7 +31,7 @@ async function frameRequest(page: Page, command: PreviewRequest) {
   }), JSON.stringify(command));
   return PreviewCommandResultSchema.parse(JSON.parse(json));
 }
-test('labels simulation and embeds the actual blank app with a restricted frame', async ({ page }) => {
+test('labels simulation and embeds the actual app with a restricted frame', async ({ page }) => {
   await ready(page);
   await expect(page.getByTestId('zoom-preview-shell')).toBeVisible();
   await expect(page.getByText('Simulated Zoom environment', { exact: true })).toBeVisible();
@@ -40,7 +40,6 @@ test('labels simulation and embeds the actual blank app with a restricted frame'
   await expect(frame).toHaveAttribute('src', /^\/\?zoomPreview=1&scenario=zcc-inbound-voice-active/);
   await expect(page.frameLocator('[data-testid="zoom-preview-frame"]')
     .getByTestId('zoom-surface-root')).toBeVisible();
-  await expect(page.frameLocator('[data-testid="zoom-preview-frame"]').getByRole('heading')).toHaveCount(0);
   await page.getByRole('button', { name: 'Zoom simulator', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Scenario' }).locator('option')).toHaveCount(9);
   await expectState(page, { scenarioId: 'zcc-inbound-voice-active' });

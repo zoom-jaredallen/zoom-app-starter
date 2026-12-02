@@ -33,6 +33,22 @@ export async function expectReachableActions(page: Page, container: Locator) {
   }
 }
 
+type Point = { x: number; y: number };
+
+function blockers(target: Element, points: Point[]) {
+  return points.flatMap(({ x, y }) => {
+    const hit = target.ownerDocument.elementFromPoint(x, y);
+    if (target.contains(hit)) return [];
+    let blocker = 'outside viewport';
+    if (hit) {
+      const label = hit.getAttribute('aria-label') ?? hit.getAttribute('data-testid');
+      blocker = [hit.localName, hit.id && `#${hit.id}`, ...Array.from(hit.classList, c => `.${c}`)].join('');
+      if (label) blocker += ` (${label})`;
+    }
+    return [{ x, y, blocker }];
+  });
+}
+
 // Critical outputs and actions must fit simultaneously, without auto-scrolling to make a test pass.
 export async function expectPrimaryWorkspace(page: Page, elements: Locator[], iframe?: Locator) {
   expect(page.viewportSize()).not.toBeNull();
@@ -45,14 +61,13 @@ export async function expectPrimaryWorkspace(page: Page, elements: Locator[], if
       // Edge midpoints stay inside rounded controls; bounding-box corners may be outside their shape.
       const points = [[midX, midY], [midX, box.top + 2], [midX, box.bottom - 2],
         [box.left + 2, midY], [box.right - 2, midY]];
-      return points.map(([x, y]) => ({ x, y, exposed: node.contains(document.elementFromPoint(x, y)) }));
+      return points.map(([x, y]) => ({ x, y }));
     });
-    expect(points.every((point) => point.exposed), 'primary output/action is clipped or covered inside the app').toBe(true);
+    expect(await element.evaluate(blockers, points), `Inside the app iframe, checking ${element}`).toEqual([]);
     if (iframe) {
       const box = (await iframe.boundingBox())!;
-      for (const point of points) expect(await iframe.evaluate((frame, coordinates) =>
-        document.elementFromPoint(coordinates.x, coordinates.y) === frame,
-      { x: box.x + point.x, y: box.y + point.y }), 'preview chrome covers the app').toBe(true);
+      const hostPoints = points.map(({ x, y }) => ({ x: box.x + x, y: box.y + y }));
+      expect(await iframe.evaluate(blockers, hostPoints), `In the simulator host, checking ${element}`).toEqual([]);
     }
   }
 }

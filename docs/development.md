@@ -57,9 +57,11 @@ Use only synthetic identities, engagement values, and fake authorization codes. 
 First-feedback smoke: `npm run test:preview:smoke` runs five focused checks with one worker
 and saves screenshots, sanitized snapshots and SDK traces under `test-results/`, even on
 success. Override free test ports with `PREVIEW_TEST_PORT` and `PREVIEW_DISABLED_TEST_PORT`.
-Use an installed Playwright Chromium runtime; otherwise `npx playwright install chromium`
-provisions it when browser downloads are permitted. Keep the full suite and real-client
-release gate for release validation; adapt blank-starter assertions to requested product UI.
+After `npm ci`, `npm run setup:browser` checks that the installed Playwright can launch its headless Chromium. Browser test commands run this check before starting Next.js. If the browser is missing, run `npx playwright install chromium`.
+
+Run `npm run test:product` to exercise the actual app. Replace the blank-canvas block in [the product spec](../tests/product.spec.ts) when adding a feature. Drive one user action and assert its result, then pass the critical controls and output to `expectPrimaryWorkspace`. Each case saves an iframe screenshot.
+
+Call `preview.setFrameSize({ width, height })` after view or theme changes. It closes simulator controls, sizes the iframe in CSS pixels and checks the viewport inside it. Debug mode reserves the top 48px within that height. The surrounding browser window must have room for the requested frame. Keep natural host resizing in the shell tests. For a product layout label in the debug panel, pass it as the third argument to `useZoomDiagnostics`.
 
 Use `openZoomPreview(page, options)` from `tests/helpers/previewDriver.ts` for Playwright. Startup waits for `preview.ready` and bridge-ready completion of the initial acknowledgement; commands wait for request-ID acknowledgements. Use `selectScenario`, `setView`, `setTheme`, `advance`, `emit`, `reset`, `snapshot`, and `trace` to drive reproducible state. UI setters auto-open the simulator; `openSimulator` and `closeSimulator` explicitly control it. `openShellDiagnostics` opens Simulator diagnostics; `openDiagnostics` opens the actual app's Debug diagnostics. `command` validates requests; `rawCommand` permits protocol rejection tests. Raw commands, `emit`, and snapshot/trace requests work with shell overlays and the app panel closed. Avoid fixed sleeps and direct mutation of simulator internals. Test both frame sizes and light/dark themes, including delayed, unsupported, timeout, and error states.
 
@@ -99,7 +101,7 @@ Zoom hooks in a test-only canvas. Interaction and PWA fixtures use the same expl
 contract. These fixtures preserve integration coverage when a product narrows its APIs
 or disables OAuth. No production route serves them.
 
-App-contract validation, ordinary preview smoke, the actual blank-canvas check and
+App-contract validation, ordinary preview smoke, the product spec and
 clean release tests still exercise the real app contract/UI. Adapt product assertions
 when adding UI, and retain generic listener/refresh assertions. Fixture document GETs
 retry at most twice for `ECONNRESET`; HTTP error responses are preserved without retry.

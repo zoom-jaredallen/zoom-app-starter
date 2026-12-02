@@ -87,8 +87,18 @@ test('primary workspace acceptance rejects clipping and occlusion without scroll
   await result.evaluate((element) => {
     element.style.top = '80px';
     const cover = document.createElement('div');
+    cover.id = 'app-cover';
     cover.style.cssText = 'position:fixed;left:8px;top:80px;width:100px;height:32px;z-index:999';
     document.body.append(cover);
   });
-  await expect(expectPrimaryWorkspace(preview.page, [result], frame)).rejects.toThrow();
+  await expect(expectPrimaryWorkspace(preview.page, [result], frame)).rejects.toThrow(/Inside the app iframe[\s\S]*div#app-cover/);
+  await body.locator('#app-cover').evaluate(node => node.remove());
+  await frame.evaluate(node => {
+    const cover = document.createElement('div');
+    cover.id = 'host-cover';
+    const box = node.getBoundingClientRect();
+    cover.style.cssText = `position:fixed;inset:${box.top}px 0 0 ${box.left}px;z-index:9999`;
+    document.body.append(cover);
+  });
+  await expect(expectPrimaryWorkspace(preview.page, [result], frame)).rejects.toThrow(/In the simulator host[\s\S]*div#host-cover/);
 });

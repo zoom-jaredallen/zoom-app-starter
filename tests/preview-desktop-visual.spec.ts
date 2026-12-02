@@ -71,9 +71,8 @@ test('rail labels never split Calendar or Whiteboards mid-word at the fixed 64px
   }
 });
 
-test('ordinary product canvas stays blank while its desktop chrome renders', async ({ preview, page }, info) => {
-  await expect(preview.app.getByTestId('zoom-surface-root')).toHaveText('');
-  await expect(preview.app.getByRole('heading')).toHaveCount(0);
-  const screenshot = await page.screenshot({ path: info.outputPath('ordinary-blank-product.png') });
+test('desktop chrome renders around the ordinary product canvas', async ({ preview, page }, info) => {
+  await expect(preview.app.getByTestId('zoom-surface-root')).toBeVisible();
+  const screenshot = await page.screenshot({ path: info.outputPath('ordinary-product.png') });
   await expectChromePixels(page, screenshot);
 });

@@ -30,7 +30,6 @@ assert.equal(diagnostics.zoomAuth, 'authorized');
 assert.equal(diagnostics.theme, 'dark (browser)');
 assert.equal(diagnostics.sdkView, 'unreported');
 assert.equal(diagnostics.viewport, 'not measured');
-assert.equal(diagnostics.layout, 'blank canvas');
 assert.equal(diagnostics.zoomTheme, 'not exposed by SDK');
 const resized = buildZoomDiagnostics({ ...zoomState, expanded: false, viewSource: 'sdk',
   viewport: { width: 540, height: 500 } }, { mode: 'light', source: 'user' }, 'scientific');

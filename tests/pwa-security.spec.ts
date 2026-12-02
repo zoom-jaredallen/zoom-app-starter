@@ -55,9 +55,8 @@ test('installation landing renders a truthful clean receipt with protected frame
   assertFrameHeaders(receipt!.headers());
 });
 
-test('ordinary app canvas stays blank and never serves the test calculator', async ({ page }) => {
+test('ordinary app renders without serving the test calculator', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Zoom app canvas' })).toBeEmpty();
+  await expect(page.getByTestId('zoom-surface-root')).toBeVisible();
   await expect(page.getByTestId('pwa-calculator')).toHaveCount(0);
-  await expect(page.getByRole('combobox', { name: 'Appearance', exact: true })).toHaveCount(0);
 });

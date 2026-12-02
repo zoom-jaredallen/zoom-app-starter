@@ -4,7 +4,7 @@ import { PreviewCommandResultSchema } from '../src/preview/protocol';
 
 test.describe('actual product canvas',()=>{
  test.use({genericHostContract:false});
-test('frames the actual blank app with blue desktop chrome and inert navigation', async ({ preview, page }, info) => {
+test('frames the actual app with blue desktop chrome and inert navigation', async ({ preview, page }, info) => {
   const desktop = page.getByTestId('zoom-desktop-frame');
   await expect(desktop).toBeVisible();
   await expect(desktop.getByRole('heading', { name: 'Contact Center', exact: true })).toBeVisible();
@@ -27,8 +27,6 @@ test('frames the actual blank app with blue desktop chrome and inert navigation'
   expect(await frame.evaluate((element: HTMLIFrameElement) =>
     element.contentWindow!.location.origin === location.origin)).toBe(true);
   await expect(preview.app.getByTestId('zoom-surface-root')).toBeVisible();
-  await expect(preview.app.getByRole('heading')).toHaveCount(0);
-  await expect(preview.app.getByTestId('zoom-surface-root')).toHaveText('');
   await page.screenshot({ path: info.outputPath('desktop-light.png'), fullPage: true });
 });
 });

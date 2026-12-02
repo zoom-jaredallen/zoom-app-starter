@@ -5,7 +5,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 ## Build and test a feature
 
 1. From the project root run `npm run setup:check` and install with `npm ci`. Build the requested workflow in `src/components/SurfaceApp.tsx`; update `zoom-app.contract.json` when its products, capabilities or OAuth needs change.
-2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Adapt the blank-canvas assertions to the intended product behavior and run `npm run test:preview:smoke`.
+2. Launch `npm run preview:zoom` and use the printed URL. Exercise the feature with synthetic inputs at both panel sizes. Replace the empty-canvas block in `tests/product.spec.ts` with a user action and its expected result. Run `npm run test:product` and `npm run test:preview:smoke`.
 3. When the user asks for a testing tunnel or a Zoom Dev manifest, execute [Prepare the tunnel and manifest](README.md#prepare-the-tunnel-and-manifest) on their behalf. Set `ZOOM_APP_NAME` in `.env.local` from the user's app name or feature prompt. Preserve an explicitly configured name and developer contact details. Report any metadata fields still using placeholders with the verified file and its Development URLs. Keep any requested tunnel running for their test.
 
 ## Product UI
@@ -66,7 +66,7 @@ This repository is a blank Zoom Desktop/PWA embedded surface template. Phase 1 t
 - `npm run verify:agent` for machine-readable regression output.
 - Verify no secret-like values are committed.
 - Confirm Development Home URL, redirect URL, and domain allow list match the deployed HTTPS URL.
-- Define product-specific tests. Assert critical output and primary controls simultaneously visible without scrolling at 320/390px collapsed widths and short iframe heights; use `expectPrimaryWorkspace` in `tests/helpers/previewLayout.ts` and capture clean product screenshots. Reachability after `scrollIntoViewIfNeeded` is insufficient.
+- In the product spec, call `preview.setFrameSize({ width, height })` after changing view or theme. It closes simulator controls and verifies the iframe viewport. Assert critical output and primary controls simultaneously visible without scrolling at 320/390px collapsed widths and short iframe heights; use `expectPrimaryWorkspace` in `tests/helpers/previewLayout.ts` and capture clean product screenshots. Reachability after `scrollIntoViewIfNeeded` is insufficient.
 - Preserve `.zoom-surface-shell` viewport sizing, `.zoom-surface-content` independent scroll region, named `zoom-app-viewport` size container and reserved debug gutter. Use height-aware container queries to reduce secondary content before primary controls are clipped.
 
 ## Browser Preview Workflow

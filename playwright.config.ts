@@ -72,7 +72,7 @@ export default defineConfig({
     },
     {
       name: 'preview',
-      testMatch: ['fixture-fetch.spec.ts', 'pwa-*.spec.ts', 'product-ui.spec.ts', 'preview.spec.ts', 'preview-security.spec.ts', 'preview-scenarios.spec.ts', 'preview-shell.spec.ts', 'preview-desktop.spec.ts', 'preview-app-panel.spec.ts', 'preview-simulator-overlay.spec.ts', 'preview-zcc-controls.spec.ts', 'preview-diagnostics-drawer.spec.ts', 'preview-desktop-visual.spec.ts', 'preview-overlay-accessibility.spec.ts', 'preview-final-fixes.spec.ts'],
+      testMatch: ['fixture-fetch.spec.ts', 'pwa-*.spec.ts', 'product.spec.ts', 'product-ui.spec.ts', 'preview.spec.ts', 'preview-security.spec.ts', 'preview-scenarios.spec.ts', 'preview-shell.spec.ts', 'preview-desktop.spec.ts', 'preview-app-panel.spec.ts', 'preview-simulator-overlay.spec.ts', 'preview-zcc-controls.spec.ts', 'preview-diagnostics-drawer.spec.ts', 'preview-desktop-visual.spec.ts', 'preview-overlay-accessibility.spec.ts', 'preview-final-fixes.spec.ts'],
       metadata: { previewMode: true, mockMode: false },
       use: { ...devices['Desktop Chrome'], baseURL: url(previewPort), viewport: { width: 1440, height: 900 } },
     },

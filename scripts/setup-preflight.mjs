@@ -16,7 +16,7 @@ export function assessSetup({ nodeVersion, freeBytes }) {
   else if (freeBytes < 2 * GiB) warnings.push('Less than 2 GiB free: installation/build headroom is tight. Free more space before a full build.');
   return { ok: errors.length === 0, errors, warnings,
     freeGiB: Number.isFinite(freeBytes) ? Number((freeBytes / GiB).toFixed(2)) : null,
-    recommendedFreeGiB: 2, browserInstall: 'Reuse an installed Playwright Chromium if available; install only Chromium when needed.' };
+    recommendedFreeGiB: 2, browserInstall: 'After npm ci, run npm run setup:browser to verify the required Playwright Chromium.' };
 }
 
 export function checkSetup(path = process.cwd()) {

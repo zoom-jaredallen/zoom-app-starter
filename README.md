@@ -16,14 +16,14 @@ npm ci
 npm run preview:zoom -- --open
 ```
 
-The launcher prints the local simulator URL. Select a synthetic engagement, change the panel size, and interact with your feature. Local simulation runs without Zoom credentials, a tunnel or an MCP server. To run the browser smoke checks:
+The launcher prints the local simulator URL. Select a synthetic engagement, change the panel size, and interact with your feature. Local simulation runs without Zoom credentials, a tunnel or an MCP server. After installation, the starter checks whether its version of Playwright can launch headless Chromium. If it reports a missing browser, run `npx playwright install chromium` before the automated tests. The interactive simulator uses your own browser.
 
 ```sh
-npx playwright install chromium
+npm run test:product
 npm run test:preview:smoke
 ```
 
-Build the feature in `src/components/SurfaceApp.tsx`. Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
+Build the feature in `src/components/SurfaceApp.tsx`. In [the product test](tests/product.spec.ts), replace the empty-canvas check with a user action and its expected result. The same test runs at two iframe widths, two heights and in both themes. Configure its products, SDK APIs and REST scopes in `zoom-app.contract.json`. Codex reads [AGENTS.md](AGENTS.md) and Claude Code imports the same guidance through [CLAUDE.md](CLAUDE.md).
 
 ## Test inside Zoom Development
 

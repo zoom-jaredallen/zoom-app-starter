@@ -68,6 +68,23 @@ async function createDriver(page: Page) {
       return action({ type: 'theme.set', payload: { theme } }, () =>
         controls().getByRole('button', { name: names[theme], exact: true }).click());
     },
+    async setFrameSize(size: { width: number; height: number }) {
+      if (![size.width, size.height].every(value => Number.isSafeInteger(value) && value > 0)) {
+        throw new Error('App frame width and height must be positive integers in CSS pixels');
+      }
+      await closeShellDiagnostics();
+      await closeSimulator();
+      const frame = page.getByTestId('zoom-preview-frame');
+      await frame.evaluate((node, { width, height }) => {
+        node.style.flex = 'none';
+        node.style.width = `${width}px`;
+        node.style.height = `${height}px`;
+      }, size);
+      await expect.poll(() => frame.evaluate((node: HTMLIFrameElement) => ({
+        width: node.contentWindow?.innerWidth, height: node.contentWindow?.innerHeight,
+      })), { message: 'Expected viewport inside the app iframe' }).toEqual(size);
+      return frame;
+    },
     async advance() {
       await openSimulator();
       return action({ type: 'scenario.advance', payload: {} }, () =>
