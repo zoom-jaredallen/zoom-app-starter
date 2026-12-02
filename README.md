@@ -53,9 +53,11 @@ Run this workflow from the app root when prompted. If the user supplies an HTTPS
 
 ### Import and test in Zoom
 
-1. In Zoom Marketplace, open **Developer → Develop → Build from an app manifest**, upload the file and choose **Create**. For an existing development app, review its current manifest before using **Upload new manifest**. Confirm the Development home URL, callback, allowed domain, selected products and permissions. [Zoom manifest import](https://developers.zoom.us/docs/build-flow/manifests/)
-2. For in-client OAuth, copy the Development client ID and secret to `ZOOM_CLIENT_ID` and `ZOOM_CLIENT_SECRET` in `.env.local`. Set `ZOOM_REDIRECT_URI` to the callback printed by the helper. Leave the public redirect override empty. Restart **only** `npm run dev:zoom` so the tunnel URL stays valid.
-3. Install through **Local Test** and open the app on its configured Zoom surface. For Contact Center, enable the visual app for the intended test queue and check it during an eligible engagement. Stop the tunnel with Ctrl+C. A new quick tunnel gets a new hostname; regenerate the manifest, update the Development app and refresh the local callback before testing again.
+1. In Zoom Marketplace, open the intended General App under **Created apps**. For a fresh test, use **Build app → General app → Create** first.
+2. Select **Development → Basic information → Manage manifest**. In **Manage manifest file**, the download icon beside **Manifest file** saves a copy of the current configuration. Review it before updating an existing app because the upload replaces its manifest.
+3. Under **Manifest upload**, select **Update new manifest** and choose the generated `zoom-manifest.dev.json` (JSON, up to 2 MB). After Zoom accepts it, download the saved manifest and compare the home URL, callback, and both allow lists with the running tunnel. Confirm the selected products and permissions. [Zoom manifest documentation](https://developers.zoom.us/docs/build-flow/manifests/)
+4. For in-client OAuth, copy the Development client ID and secret to `ZOOM_CLIENT_ID` and `ZOOM_CLIENT_SECRET` in `.env.local`. Set `ZOOM_REDIRECT_URI` to the callback printed by the helper. Leave the public redirect override empty. Restart **only** `npm run dev:zoom` so the tunnel URL stays valid.
+5. Install through **Local Test** and open the app on its configured Zoom surface. For Contact Center, enable the visual app for the intended test queue and check it during an eligible engagement. Stop the tunnel with Ctrl+C. A new quick tunnel gets a new hostname; regenerate the manifest, update the Development app and refresh the local callback before testing again.
 
 ### Use an existing HTTPS endpoint
 
